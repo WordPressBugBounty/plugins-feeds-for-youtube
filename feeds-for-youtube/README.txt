@@ -6,7 +6,7 @@ Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 2.11.0
+Stable tag: 2.11.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,9 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.11.1 =
+* Fix: The data-sharing popup no longer locks you out of your WordPress admin when your choice can't be saved. You can always close it and keep working.
 
 = 2.11.0 =
 * New: Ask AI agents to check and manage your YouTube feeds and settings through the WordPress Abilities API (WordPress 6.9 or later). Agents can only make changes after you turn on the new MCP Write Access setting in Settings > General, and deleting a feed or connecting an account always needs your confirmation in the browser. [See what YouTube Feed Pro adds](https://smashballoon.com/youtube-feed/youtube-lite-upgrade/?utm_source=changelog&utm_medium=aiagents&utm_campaign=youtube-free-readme)
