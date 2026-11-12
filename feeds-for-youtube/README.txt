@@ -6,7 +6,7 @@ Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 2.11.1
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,15 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.12.0 =
+* New: The feed builder now uses a new Embed Feed window. Choosing a page under "Add to Page" opens the block editor with your YouTube Feed block already added.
+* Tweak: If you had turned on usage tracking before, your choice now carries over to the Data Sharing setting. If you turned Data Sharing off or skipped it, it stays off.
+* Fix: The feed builder preview now shows your videos after you change a feed setting, including when "Load Initial Posts with AJAX" is turned on.
+* Fix: Saving a feed with no changes no longer shows "Error saving Feed".
+* Fix: Admin pages no longer show PHP warnings when the license server sends an unexpected response.
+* Fix: Links in the plugin's admin menu no longer open a "Sorry, you are not allowed to access this page" screen.
+* Fix: The "Feed saved" message no longer disappears right after you save a feed.
 
 = 2.11.1 =
 * Fix: The data-sharing popup no longer locks you out of your WordPress admin when your choice can't be saved. You can always close it and keep working.

@@ -225,12 +225,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:awesomemotive\/sb-customizer.git",
-                "reference": "637433e30c8fc98b1331163be12bc44e9d374a00"
+                "reference": "37606a48831abbc6d163787fdadf7028474648f8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-customizer\/zipball\/637433e30c8fc98b1331163be12bc44e9d374a00",
-                "reference": "637433e30c8fc98b1331163be12bc44e9d374a00",
+                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-customizer\/zipball\/37606a48831abbc6d163787fdadf7028474648f8",
+                "reference": "37606a48831abbc6d163787fdadf7028474648f8",
                 "shasum": ""
             },
             "require": {
@@ -241,7 +241,7 @@
             "require-dev": {
                 "vlucas\/phpdotenv": "^4.0"
             },
-            "time": "2026-09-29T11:27:46+00:00",
+            "time": "2026-11-12T12:32:56+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",
@@ -257,9 +257,6 @@
                 }
             ],
             "description": "The SmashBalloon customizer library.",
-            "support": {
-                "source": "https:\/\/github.com\/awesomemotive\/sb-customizer\/tree\/master"
-            },
             "install-path": "..\/smashballoon\/customizer"
         },
         {
@@ -269,12 +266,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:awesomemotive\/sb-common.git",
-                "reference": "09e75993e5aa3db956df6216ed141433829b5dbe"
+                "reference": "e295f26a9a18f268b5842093e4d2dd5814db4430"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-common\/zipball\/09e75993e5aa3db956df6216ed141433829b5dbe",
-                "reference": "09e75993e5aa3db956df6216ed141433829b5dbe",
+                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-common\/zipball\/e295f26a9a18f268b5842093e4d2dd5814db4430",
+                "reference": "e295f26a9a18f268b5842093e4d2dd5814db4430",
                 "shasum": ""
             },
             "require": {
@@ -291,7 +288,7 @@
                 "phpcompatibility\/php-compatibility": "^9.3",
                 "squizlabs\/php_codesniffer": "^3.7"
             },
-            "time": "2026-10-29T11:39:29+00:00",
+            "time": "2026-11-10T13:19:17+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",

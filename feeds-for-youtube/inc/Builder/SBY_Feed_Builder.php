@@ -196,7 +196,6 @@ class SBY_Feed_Builder
 					AssetsService::sby_scripts_enqueue(true);
 					$sby_builder['customizerFeedData']       = $maybe_feed_customizer_data;
 					$sby_builder['customizerSidebarBuilder'] = \SmashBalloon\YouTubeFeed\Builder\Tabs\SBY_Builder_Customizer_Tab::get_customizer_tabs();
-					$sby_builder['wordpressPageLists']       = $this->get_wp_pages();
 
 					if (! isset($_GET['feed_id']) || $_GET['feed_id'] === 'legacy') {
 						$feed_id                       = 'legacy';
@@ -247,32 +246,6 @@ class SBY_Feed_Builder
 			endif;
 		endif;
 	}
-
-	/**
-	 * Get WP Pages List
-	 *
-	 * @return array
-	 *
-	 * @since 2.0
-	 */
-	public function get_wp_pages()
-	{
-		$pagesList   = get_pages();
-		$pagesResult = array();
-		if (is_array($pagesList)) {
-			foreach ($pagesList as $page) {
-				array_push(
-					$pagesResult,
-					array(
-						'id'    => $page->ID,
-						'title' => $page->post_title,
-					)
-				);
-			}
-		}
-		return $pagesResult;
-	}
-
 
 	/**
 	 * Global JS + CSS Files

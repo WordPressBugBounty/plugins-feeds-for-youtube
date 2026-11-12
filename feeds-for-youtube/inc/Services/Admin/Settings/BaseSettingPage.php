@@ -79,8 +79,12 @@ abstract class BaseSettingPage extends ServiceProvider {
 
 	public function register_menu_page() {
 		$menu_slug = SBY_SLUG . '-' . $this->menu_slug;
+		$callback  = [$this, 'render'];
 		if ($this->has_page_restriction) {
+			// No render callback for this shared link, otherwise WordPress hooks the
+			// slug and breaks the URL of every submenu item that uses it.
 			$menu_slug = 'admin.php?page=sby-feed-builder&tab=more';
+			$callback  = '';
 		}
 
 		add_submenu_page(
@@ -89,7 +93,7 @@ abstract class BaseSettingPage extends ServiceProvider {
 			$this->menu_title,
 			'manage_options',
 			$menu_slug,
-			[$this, 'render'],
+			$callback,
 			$this->menu_position
 		);
 	}

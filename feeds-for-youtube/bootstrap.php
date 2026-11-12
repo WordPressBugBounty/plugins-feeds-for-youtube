@@ -57,7 +57,11 @@ if (!defined('CUSTOMIZER_PLUGIN_URL')) {
 }
 
 //Load .env variables
-if (class_exists('Dotenv\Dotenv') && method_exists('Dotenv\Dotenv', 'createImmutable')) {
+if (
+	file_exists(__DIR__ . '/.env')
+	&& class_exists('Dotenv\Dotenv')
+	&& method_exists('Dotenv\Dotenv', 'createImmutable')
+) {
     $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
     $dotenv->safeLoad();
 }

@@ -1512,7 +1512,7 @@ class SBY_Feed
 		if ( $settings['global_settings']['disable_js_image_loading'] ) {
 			$flags[] = 'imageLoadDisable';
 		}
-		if ( $settings['ajax_post_load'] ) {
+		if ( $settings['ajax_post_load'] && ! sby_doing_customizer( $settings ) ) {
 			$flags[] = 'ajaxPostLoad';
 		}
 		if ( $settings['playerratio'] === '3:4' ) {

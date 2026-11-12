@@ -1298,6 +1298,13 @@ if ( ! function_exists( 'sby_init_consent_manager' ) ) {
 			'legacy_class'        => 'SBY_Consent',
 			'is_pro'              => $sby_pro,
 			'pro_init_option'     => $sby_pro ? 'sby_pro_consent_initialized' : null,
+			// SMASH-2630: sites that had opted in to usage tracking keep sharing
+			// after the consent update (run once by the package). Reads the raw
+			// toggle, because Config::is_enabled() already includes the consent gate.
+			'legacy_optin'        => static function () {
+				$sby_settings = get_option( 'sby_settings', array() );
+				return is_array( $sby_settings ) && ! empty( $sby_settings['usagetracking'] );
+			},
 			'show_reprompt_modal' => $sby_pro ? false : function ( $show ) {
 				// The filter is shared by every Smash Balloon plugin, so only gate on
 				// our own pages or a pending wizard hides the modal for all of them.

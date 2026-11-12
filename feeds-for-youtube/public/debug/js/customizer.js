@@ -7640,9 +7640,9 @@ SB_Customizer.initPromise = new Promise(function (resolve) {
       if (self.customizerFeedData.settings['disable_js_image_loading']) {
         flags.push('imageLoadDisable');
       }
-      if (self.customizerFeedData.settings['ajax_post_load']) {
-        flags.push('ajaxPostLoad');
-      }
+      // No ajaxPostLoad here: the builder preview renders its posts inline and
+      // never defers them. Deferring would POST a feed id built from unsaved
+      // settings, which the server rejects with a 403 (SMASH-2061).
       if (self.customizerFeedData.settings['playerratio'] === '3:4') {
         flags.push('narrowPlayer');
       }
