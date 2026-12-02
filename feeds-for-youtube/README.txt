@@ -5,8 +5,8 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 2.12.0
+Tested up to: 7.2
+Stable tag: 2.12.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,11 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.12.1 =
+* Fix: Plugin security hardening.
+* Fix: When a license key you enter to upgrade to Pro isn't accepted, the License section now tells you why, instead of just resetting the Activate button.
+* Note: If you use a page caching plugin, clear your page cache after updating.
 
 = 2.12.0 =
 * New: The feed builder now uses a new Embed Feed window. Choosing a page under "Add to Page" opens the block editor with your YouTube Feed block already added.
