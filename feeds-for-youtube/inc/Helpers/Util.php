@@ -136,11 +136,10 @@ class Util {
 	 * @since 2.0.2
 	 */
 	public static function sby_check_license( $sby_license, $check_license_status = false, $license_api_second_check = false ) {
-		//Set a flag so it doesn't check the API again until the next time it expires
-		if ( $license_api_second_check ) {
-			update_option( 'sby_check_license_api_post_grace_period', 'false' );
-		} else {
-			update_option( 'sby_check_license_api_when_expires', 'false' );
+		// A background expiry check failed recently: wait before asking again, so an outage
+		// does not add a license call to every check on every admin page (SMASH-2492).
+		if ($check_license_status && get_transient('sby_license_check_failed')) {
+			return;
 		}
 		// data to send in our API request
 		$sby_api_params = array(
@@ -156,9 +155,21 @@ class Util {
 		// Call the custom API.
 		$request = wp_remote_get( $api_url, $args );
 		// decode the license data
-		$sby_license_data = is_wp_error($request) ? null : json_decode(wp_remote_retrieve_body($request));
-		if (!is_object($sby_license_data) || !isset($sby_license_data->license)) {
+		$sby_response_ok  = !is_wp_error($request) && 200 === (int) wp_remote_retrieve_response_code($request);
+		$sby_license_data = $sby_response_ok ? json_decode(wp_remote_retrieve_body($request)) : null;
+		// An error, 5xx, empty or Cloudflare body is not license data: keep the stored license (SMASH-2492).
+		if ( ! is_object( $sby_license_data ) || ! isset( $sby_license_data->license ) ) {
+			if ($check_license_status) {
+				set_transient('sby_license_check_failed', 1, HOUR_IN_SECONDS);
+			}
 			return;
+		}
+		// Set a flag so it doesn't check the API again until the next time it expires.
+		// Only a real answer uses up the check, so a failed one is retried later (SMASH-2492).
+		if ( $license_api_second_check ) {
+			update_option( 'sby_check_license_api_post_grace_period', 'false' );
+		} else {
+			update_option( 'sby_check_license_api_when_expires', 'false' );
 		}
 		$sby_license_data_arr = (array) $sby_license_data;
 		//Store license data in db

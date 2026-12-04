@@ -119,9 +119,6 @@ class LicenseNotification extends ServiceProvider {
 			wp_send_json_error( array( 'message' => 'Permission denied.' ) );
 		}
 
-		delete_option("sby_islicence_upgraded");
-		delete_option("sby_upgraded_info");
-
 		// Do the form validation
 		$license_key = isset( $_POST['license_key'] ) ? sanitize_text_field( $_POST['license_key'] ) : '';
 		if ( empty( $license_key ) ) {
@@ -130,6 +127,21 @@ class LicenseNotification extends ServiceProvider {
 
 		// make the remote license check API call
 		$sby_license_data = Util::sby_check_license( $license_key );
+		if ( ! isset( $sby_license_data->license ) ) {
+			// The server could not be reached: answer from the stored license and change nothing.
+			// Keep the success shape, the builder's Re-check button only stops loading on success (SMASH-2492).
+			wp_send_json_success(
+				array(
+					'license'        => (string) get_option( 'sby_license_status', '' ),
+					'licenseChanged' => false,
+					'unreachable'    => true,
+					'message'        => __( "Couldn't reach the license server. Try again in a few minutes.", 'feeds-for-youtube' ),
+				)
+			);
+		}
+
+		delete_option("sby_islicence_upgraded");
+		delete_option("sby_upgraded_info");
 
 		// update options data
 		$license_changed = Util::update_recheck_license_data( $sby_license_data );

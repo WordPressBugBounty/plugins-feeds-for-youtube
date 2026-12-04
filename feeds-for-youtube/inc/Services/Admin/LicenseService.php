@@ -146,7 +146,7 @@ class LicenseService extends ServiceProvider {
 			array( 'timeout' => 15, 'sslverify' => false ) );
 
 		// make sure the response came back okay
-		if ( is_wp_error( $response ) ) {
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			return false;
 		}
 
@@ -154,7 +154,8 @@ class LicenseService extends ServiceProvider {
 		$sby_license_data = json_decode( wp_remote_retrieve_body( $response ) );
 
 		if (
-			!is_object($sby_license_data) ||
+			! is_object( $sby_license_data ) ||
+			! isset( $sby_license_data->license ) ||
 			isset( $sby_license_data->success ) && ( $sby_license_data->success == false ) ||
 			isset( $sby_license_data->error ) && ( $sby_license_data->error == 'missing' ) ||
 			isset( $sby_license_data->license ) && (
@@ -211,50 +212,6 @@ class LicenseService extends ServiceProvider {
 		}
 
 		return true;
-	}
-
-	/**
-	 * Check license key
-	 *
-	 * @since 2.0.2
-	 */
-	public function sby_check_license( $sby_license, $check_license_status = false ) {
-		// data to send in our API request
-		$sby_api_params = array(
-			'edd_action'=> 'check_license',
-			'license'   => $sby_license,
-			'item_name' => urlencode( SBY_PLUGIN_NAME ) // the name of our product in EDD
-		);
-		$api_url = add_query_arg( $sby_api_params, SBY_STORE_URL );
-		$args = array(
-			'timeout' => 60,
-			'sslverify' => false
-		);
-		// Call the custom API.
-		$request = wp_remote_get( $api_url, $args );
-		if ( is_wp_error( $request ) ) {
-			return;
-		}
-		// decode the license data
-		$sby_license_data = json_decode( wp_remote_retrieve_body( $request ) );
-
-		if ( $check_license_status ) {
-			//Check whether it's active
-			if( $sby_license_data['license'] !== 'expired' && ( strtotime( $sby_license_data['expires'] ) > strtotime( $sby_todays_date ) ) ){
-				$sby_license_status = false;
-			} else {
-				$sby_license_status = true;
-				//Set a flag so it doesn't check the API again until the next time it expires
-				update_option( 'sby_check_license_api_when_expires', 'false' );
-			}
-
-			return $sby_license_status;
-		}
-
-		//Store license data in db
-		update_option( 'sby_license_data', $sby_license_data );
-
-		return $sby_license_data;
 	}
 
 	public function sby_renew_license_notice() {
@@ -749,8 +706,18 @@ class LicenseService extends ServiceProvider {
 		);
 		$sby_response = wp_remote_get( add_query_arg( $sby_api_params, SBY_STORE_URL ), array( 'timeout' => 60, 'sslverify' => false ) );
 		$sby_license_data = (array) json_decode( wp_remote_retrieve_body( $sby_response ) );
-		// Update the updated license data
-		update_option( 'sby_license_data', $sby_license_data );
+		$sby_response_ok  = ! is_wp_error( $sby_response ) && 200 === (int) wp_remote_retrieve_response_code( $sby_response );
+		if ( $sby_response_ok && isset( $sby_license_data['license'] ) ) {
+			// Update the updated license data
+			update_option( 'sby_license_data', $sby_license_data );
+		} else {
+			// A failed or non-JSON response is not license data: answer from the stored license (SMASH-2492).
+			$sby_license_data = (array) get_option( 'sby_license_data' );
+			// Nothing stored either: report the failed check instead of reading missing keys.
+			if ( ! isset( $sby_license_data['license'] ) ) {
+				wp_send_json_error( array( 'message' => __( "Couldn't reach the license server. Try again in a few minutes.", 'feeds-for-youtube' ) ) );
+			}
+		}
 
 		$sby_todays_date = date('Y-m-d');
 		// Check whether it's active

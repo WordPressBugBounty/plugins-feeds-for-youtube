@@ -6,7 +6,7 @@ Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.12.1
+Stable tag: 2.12.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,10 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.12.2 =
+* Fix: Clicking "Recheck license" when the license server can't be reached now shows a message instead of doing nothing.
+* Fix: The plugin zip no longer includes development files such as yarn.lock and package.json, which some security scanners flagged.
 
 = 2.12.1 =
 * Fix: Plugin security hardening.
