@@ -1238,7 +1238,6 @@ class SBY_Feed_Builder
 			'<a href="' . esc_url(admin_url('admin.php?page=sby-feed-builder-settings')) . '">' . __('Settings', 'feeds-for-youtube') . '</a>',
 			'<a href="' . esc_url(admin_url('admin.php?page=sbi-oembeds-manager')) . '">' . __('oEmbeds', 'feeds-for-youtube') . '</a>',
 			'<a href="' . esc_url(admin_url('admin.php?page=sbi-extensions-manager')) . '">' . __('Extensions', 'feeds-for-youtube') . '</a>',
-			'<a href="' . esc_url(admin_url('admin.php?page=sbi-about-us')) . '">' . __('About Us', 'feeds-for-youtube') . '</a>',
 			'<a href="' . esc_url(admin_url('admin.php?page=sbi-support')) . '">' . __('Support', 'feeds-for-youtube') . '</a>',
 		);
 	}

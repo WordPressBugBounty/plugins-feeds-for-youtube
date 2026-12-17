@@ -6,7 +6,7 @@ Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.12.2
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,23 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.13.0 =
+* New: All your Smash Balloon plugins now share one admin menu, so you can move between them, reach a single Support page and add another platform from one place. The new More Platforms window lets you install or activate other Smash Balloon plugins in one click. [See every platform in the All Access Bundle](https://smashballoon.com/pricing/all-access/?utm_source=changelog&utm_medium=sharedmenu&utm_campaign=youtube-free-readme)
+* Tweak: Settings now live on one shared Smash Balloon Settings page across your Smash Balloon plugins. Your existing settings carry over.
+* Tweak: Older options like Custom CSS and Custom JavaScript are now read-only in Settings. Your code keeps working on your site, and you can reset them with a backup you can restore. To add or change custom code, use WPCode.
+* Fix: If Google rejects a YouTube API key you try to verify, your saved key is no longer overwritten.
+* Fix: Importing a file that is not a feed export now shows an error instead of a PHP notice.
+* Fix: Importing an export from another Smash Balloon plugin, such as Instagram or Facebook, now shows an error instead of creating a YouTube feed.
+* Fix: Activating the free version while Feeds for YouTube Pro is active no longer fails with a fatal error. The free version stands down with a notice, since Pro already includes every free feature.
+* Fix: A background caching setting with an unexpected stored value no longer breaks your feeds.
+* Fix: On multisite with "Preserve settings" on, deleting a site now removes that site's YouTube Feed tables.
+* Fix: Deleting feeds no longer logs a "wpdb::prepare was called incorrectly" notice.
+* Fix: Opening the customizer with a feed that no longer exists no longer logs a PHP deprecation notice.
+* Fix: With MCP Write Access off, Abilities API error responses keep their normal error format.
+* Fix: A YouTube API key that is saved but can't be verified right now (quota, server or network error) now says so instead of showing a generic failure.
+* Fix: Customizer messages such as "Feed saved" slide into view again, and the loading bar and spinner animate.
+* Fix: Plugin security hardening.
 
 = 2.12.2 =
 * Fix: Clicking "Recheck license" when the license server can't be reached now shows a message instead of doing nothing.

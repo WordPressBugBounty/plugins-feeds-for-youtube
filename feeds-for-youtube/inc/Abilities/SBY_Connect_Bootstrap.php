@@ -9,21 +9,21 @@ if (!defined('ABSPATH')) {
 /**
  * Browser-side start of an ability-initiated channel connect.
  *
- * The Settings page never *links* to the OAuth relay: its "Add Source" form
- * (SourcesSection.js) auto-submits a POST carrying a browser-session `nonce`
- * (wp_create_nonce('sby_con'), minted server-side by
- * Feed_Builder::oauth_connet_parameters() on page render) plus return_uri,
- * email, pro and version fields. This page reproduces that exact POST.
+ * The Settings page's "Connect" button on the "Connected Google account" row (sb-common Settings page, Sources
+ * section: Packages/Settings/maps/youtube.php `connect_fn`) sends the admin to
+ * the OAuth relay with a browser-session `nonce` (wp_create_nonce('sby_con'),
+ * minted by Feed_Builder::oauth_connet_url() on page render) plus return_uri,
+ * email, pro and version fields. This page sends the relay those same fields.
  * `get-connect-url` hands the admin a wp-admin URL carrying only our
  * single-use state token; landing here (capability-checked, token consumed)
- * calls the SAME native `oauth_connet_parameters()` helper to mint a FRESH
+ * calls the native `oauth_connet_parameters()` helper to mint a FRESH
  * session nonce and the rest of the fields, overriding only `return_uri` to
  * point at the Settings page (rather than the Feed Builder) so the admin
  * sees the new channel land — then auto-submits, so the relay round-trip
  * runs through the plugin's native path, completely unchanged.
  *
  * The state token never leaves this site: the relay only ever sees the same
- * fields the Settings page's own Add Source button sends it.
+ * fields the Settings page's own Connect button sends it.
  *
  * @since SBY_ABILITIES_SINCE
  */
@@ -91,11 +91,11 @@ class SBY_Connect_Bootstrap
 			);
 		}
 
-		// Same helper the Settings page itself calls to build
-		// connect_site_parameters — minted HERE, in the browser session, with the
-		// return_uri overridden to the Settings page (its own "Connected YouTube
-		// Account" section), so the admin watches the channel get added where
-		// channels are managed instead of the Feed Builder.
+		// Same fields the Settings page's Connect link carries (that link uses
+		// oauth_connet_url()), minted HERE in the browser session, with the
+		// return_uri overridden to the Settings page (its Sources section), so the
+		// admin watches the channel get added where channels are managed instead
+		// of the Feed Builder.
 		$fields               = \Smashballoon\Customizer\Feed_Builder::oauth_connet_parameters();
 		$connect_site_url     = $fields['connect_site_url'];
 		unset($fields['connect_site_url']);

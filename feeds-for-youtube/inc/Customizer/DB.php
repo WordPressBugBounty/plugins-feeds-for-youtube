@@ -70,17 +70,11 @@ class DB extends \Smashballoon\Customizer\DB {
 		$feeds_table_name = $wpdb->prefix . 'sby_feeds';
 		$feed_caches_table_name = $wpdb->prefix . 'sby_feed_caches';
 		$feed_ids_array = array_map('intval', $feed_ids_array);
-		$feed_ids_array = implode(',', $feed_ids_array);
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM $feeds_table_name WHERE id IN ($feed_ids_array)"
-			)
-		);
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM $feed_caches_table_name WHERE feed_id IN ($feed_ids_array)"
-			)
-		);
+		if (! empty($feed_ids_array)) {
+			$placeholders = implode(',', array_fill(0, count($feed_ids_array), '%d'));
+			$wpdb->query( $wpdb->prepare( "DELETE FROM $feeds_table_name WHERE id IN ($placeholders)", $feed_ids_array ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM $feed_caches_table_name WHERE feed_id IN ($placeholders)", $feed_ids_array ) );
+		}
 
 		$builder = Feed_Builder::instance();
 		echo sby_json_encode($builder->get_feed_list());

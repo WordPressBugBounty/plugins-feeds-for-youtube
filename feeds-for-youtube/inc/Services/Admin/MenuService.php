@@ -6,6 +6,7 @@ use Smashballoon\Customizer\Container;
 use Smashballoon\Customizer\EmbedModal;
 use Smashballoon\Customizer\Feed_Builder;
 use SmashBalloon\YouTubeFeed\Helpers\Util;
+use SmashBalloon\YouTubeFeed\Builder\SBY_Db;
 use Smashballoon\Stubs\Services\ServiceProvider;
 use SmashBalloon\YouTubeFeed\Admin\SBY_Notifications;
 
@@ -28,11 +29,79 @@ class MenuService extends ServiceProvider {
 
 	public function register() {
 		add_action('admin_menu', [$this, 'register_menus']);
+		add_action('admin_init', [$this, 'redirectMissingFeed']);
 		add_action('customizer_enqueue_scripts', [$this, 'enqueueEmbedModal']);
 		add_action('customizer_enqueue_scripts', function () {
 			// sb-customizer enqueues more builder assets after this action.
 			add_action('admin_enqueue_scripts', [$this, 'versionBuilderAssets'], PHP_INT_MAX);
+			add_action('admin_enqueue_scripts', [$this, 'dropAboutUsHeaderLink'], PHP_INT_MAX);
+			add_action('admin_enqueue_scripts', [$this, 'fixAllAccessLink'], PHP_INT_MAX);
 		});
+	}
+
+	/**
+	 * A builder URL for a feed that does not exist goes to All Feeds before
+	 * sb-customizer reads it (it would pass false on as settings: PHP 8.1
+	 * deprecation and a phantom feed screen).
+	 */
+	public function redirectMissingFeed()
+	{
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only routing on a GET screen.
+		if (! isset($_GET['page'], $_GET['feed_id']) || SBY_MENU_SLUG !== sanitize_key(wp_unslash($_GET['page']))) {
+			return;
+		}
+		$feed_id = absint($_GET['feed_id']);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ($feed_id > 0 && empty(SBY_Db::feeds_query(array('id' => $feed_id)))) {
+			wp_safe_redirect(admin_url('admin.php?page=' . SBY_MENU_SLUG));
+			exit;
+		}
+	}
+
+	/**
+	 * The About Us page is retired (it redirects to Support, which the header
+	 * already links), so drop its entry from the sb-customizer builder header
+	 * links in the localized sbc_builder data.
+	 */
+	public function dropAboutUsHeaderLink()
+	{
+		$data = wp_scripts()->get_data('sbc-builder-init', 'data');
+		if (is_string($data) && strpos($data, 'page=youtube-feed-about') !== false) {
+			$data = preg_replace('/,"(?:[^"\\\\]|\\\\.)*page=youtube-feed-about(?:[^"\\\\]|\\\\.)*"/', '', $data);
+			wp_scripts()->add_data('sbc-builder-init', 'data', $data);
+		}
+	}
+
+	/**
+	 * The sb-customizer data gives the All Feeds "Buy the All Access Bundle" link
+	 * with &amp; separators, which Vue binds to the href as is, so the store
+	 * reads amp;upgrade and the UTMs are lost. Swap in the same link with
+	 * plain separators.
+	 */
+	public function fixAllAccessLink()
+	{
+		$data = wp_scripts()->get_data('sbc-builder-init', 'data');
+		if (! is_string($data) || strpos($data, '"aABUpSellCTALink"') === false) {
+			return;
+		}
+		$url = add_query_arg(
+			array(
+				'upgrade'      => 'true',
+				'utm_campaign' => sby_utm_campaign(),
+				'utm_source'   => 'all-feeds',
+				'utm_medium'   => 'footer-banner',
+				'utm_content'  => 'learn-more',
+			),
+			'https://smashballoon.com/all-access/'
+		);
+		$data = preg_replace_callback(
+			'/"aABUpSellCTALink":"(?:[^"\\\\]|\\\\.)*"/',
+			function () use ($url) {
+				return '"aABUpSellCTALink":' . wp_json_encode($url);
+			},
+			$data
+		);
+		wp_scripts()->add_data('sbc-builder-init', 'data', $data);
 	}
 
 	/**

@@ -225,12 +225,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:awesomemotive\/sb-customizer.git",
-                "reference": "37606a48831abbc6d163787fdadf7028474648f8"
+                "reference": "3d7a5080f45cd779deba1d23868da17f57370845"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-customizer\/zipball\/37606a48831abbc6d163787fdadf7028474648f8",
-                "reference": "37606a48831abbc6d163787fdadf7028474648f8",
+                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-customizer\/zipball\/3d7a5080f45cd779deba1d23868da17f57370845",
+                "reference": "3d7a5080f45cd779deba1d23868da17f57370845",
                 "shasum": ""
             },
             "require": {
@@ -241,7 +241,7 @@
             "require-dev": {
                 "vlucas\/phpdotenv": "^4.0"
             },
-            "time": "2026-11-12T12:32:56+00:00",
+            "time": "2026-12-13T18:02:27+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",
@@ -266,12 +266,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:awesomemotive\/sb-common.git",
-                "reference": "e295f26a9a18f268b5842093e4d2dd5814db4430"
+                "reference": "b9952c6db7d4c95cbe87af88af798924a4ccd602"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-common\/zipball\/e295f26a9a18f268b5842093e4d2dd5814db4430",
-                "reference": "e295f26a9a18f268b5842093e4d2dd5814db4430",
+                "url": "https:\/\/api.github.com\/repos\/awesomemotive\/sb-common\/zipball\/b9952c6db7d4c95cbe87af88af798924a4ccd602",
+                "reference": "b9952c6db7d4c95cbe87af88af798924a4ccd602",
                 "shasum": ""
             },
             "require": {
@@ -288,7 +288,7 @@
                 "phpcompatibility\/php-compatibility": "^9.3",
                 "squizlabs\/php_codesniffer": "^3.7"
             },
-            "time": "2026-11-10T13:19:17+00:00",
+            "time": "2026-12-15T05:00:45+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",

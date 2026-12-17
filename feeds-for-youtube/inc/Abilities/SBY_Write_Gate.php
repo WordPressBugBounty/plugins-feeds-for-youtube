@@ -30,7 +30,9 @@ class SBY_Write_Gate
 	 * Not a real setting: the value the Settings page was LOADED with for the
 	 * toggle, round-tripped in the posted form so the server can tell "the user
 	 * flipped the switcher" from "a stale tab posted back what it loaded". Always
-	 * stripped before saving.
+	 * stripped before saving. The check now runs in the shared sb-common Settings
+	 * page's sby_update_settings alias (SettingsPage::ajax_legacy_save()): an ON
+	 * counts only from a page that loaded it OFF, an OFF always counts.
 	 */
 	const LOADED_KEY = 'sby_ai_write_enabled_loaded';
 
@@ -92,38 +94,6 @@ class SBY_Write_Gate
 	private static function stored_toggle($settings)
 	{
 		return is_array($settings) && !empty($settings[self::OPTION_KEY]);
-	}
-
-	/**
-	 * Only accept the write toggle from a Settings save when the user changed it in
-	 * that tab.
-	 *
-	 * The Settings page posts back every field it loaded, so a tab opened while MCP
-	 * Write Access was on would, on any later unrelated save, write `true` back over
-	 * a toggle an admin has since turned off, silently re-enabling agent writes.
-	 * The page carries the value it loaded the toggle with (LOADED_KEY); a posted ON
-	 * counts only when the page loaded it OFF. Turning writes OFF is always honoured
-	 * (so the disable still reaches update_option and records the gate epoch). A post
-	 * with no marker (a page rendered by an older version) can only turn it OFF.
-	 * Dropping the key makes the settings merge keep the stored value.
-	 *
-	 * @param array $posted Posted settings (flat key => value).
-	 * @return array The same array, with LOADED_KEY removed and a stale ON removed.
-	 */
-	public static function reconcile_posted_toggle(array $posted)
-	{
-		$loaded = array_key_exists(self::LOADED_KEY, $posted)
-			? filter_var($posted[self::LOADED_KEY], FILTER_VALIDATE_BOOLEAN)
-			: null;
-		unset($posted[self::LOADED_KEY]);
-
-		if (array_key_exists(self::OPTION_KEY, $posted)) {
-			$on = filter_var($posted[self::OPTION_KEY], FILTER_VALIDATE_BOOLEAN);
-			if ($on && $loaded !== false) {
-				unset($posted[self::OPTION_KEY]);
-			}
-		}
-		return $posted;
 	}
 
 	/**

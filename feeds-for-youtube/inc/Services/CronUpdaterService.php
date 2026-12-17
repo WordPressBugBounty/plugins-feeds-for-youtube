@@ -20,7 +20,8 @@ class CronUpdaterService extends ServiceProvider {
 		$settings = ( new SBY_Settings( [], $database_settings ) )->get_settings();
 		$next_run = wp_next_scheduled('sby_feed_update');
 
-		if ( $next_run === false || time() > $next_run ) {
+		if ( $next_run === false || time() > $next_run
+			|| ! SBY_Cron_Updater::schedule_matches( $next_run, wp_get_schedule( 'sby_feed_update' ), $settings['cache_cron_interval'], $settings['cache_cron_time'], $settings['cache_cron_am_pm'], sby_get_utc_offset() ) ) {
 			SBY_Cron_Updater::start_cron_job( $settings['cache_cron_interval'], $settings['cache_cron_time'],
 				$settings['cache_cron_am_pm'] );
 		}

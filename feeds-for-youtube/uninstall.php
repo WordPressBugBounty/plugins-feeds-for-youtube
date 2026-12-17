@@ -3,17 +3,37 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit();
 }
 
+// Free and Pro share every sby_ option, table, transient, cron hook, the CPT and the uploads folder: keep them all
+// while another installation is still on disk, including the older Pro bootstrap (youtube-feed.php).
+if ( ! function_exists( 'get_plugins' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+$sby_current_dir = dirname( plugin_basename( __FILE__ ) );
+foreach ( array_keys( get_plugins() ) as $sby_plugin ) {
+	if ( dirname( $sby_plugin ) !== $sby_current_dir
+		&& in_array( basename( $sby_plugin ), array( 'youtube-feed.php', 'youtube-feed-pro.php' ), true )
+		&& is_file( WP_PLUGIN_DIR . '/' . $sby_plugin )
+	) {
+		return;
+	}
+}
+
 //If the user is preserving the settings then don't delete them
 $options = get_option( 'sby_settings' );
 $sby_preserve_settings = isset( $options[ 'preserve_settings' ] ) ? $options[ 'preserve_settings' ] : false;
 
 // allow the user to preserve their settings in case they are upgrading
 if ( ! $sby_preserve_settings ) {
+	// Last Smash Balloon plugin: remove the family's shared nav state and support users (sb-common).
+	$sb_nav = __DIR__ . '/vendor/smashballoon/framework/Packages/Navigation/uninstall.php';
+	file_exists( $sb_nav ) && include_once $sb_nav;
 
 	// clear cron jobs
 	wp_clear_scheduled_hook( 'sby_cron_job' );
 	wp_clear_scheduled_hook( 'sby_feed_update' );
 	wp_clear_scheduled_hook( 'sby_smash_usage_tracking_cron' );
+	wp_clear_scheduled_hook( 'sby_notification_update' );
+	wp_clear_scheduled_hook( 'sby_usage_tracking_cron' );
 
 	// clean up options from the database
 	delete_option( 'sby_license_key' );
@@ -45,6 +65,25 @@ if ( ! $sby_preserve_settings ) {
 	delete_option( 'sby_smash_usage_session_durations' );
 	delete_option( 'sby_smash_usage_error_counters' );
 	delete_option( 'sby_smash_usage_events' );
+
+	delete_option( 'sby_videos_settings' );
+	delete_option( 'sby_review_consent' );
+	delete_option( 'sby_one_click_upgrade' );
+	delete_option( 'sby_islicence_upgraded' );
+	delete_option( 'sby_upgraded_info' );
+	delete_option( 'sby_license_last_check_timestamp' );
+	delete_option( 'sby_api_key_verification' );
+	delete_option( 'sby_channel_status' );
+	delete_option( 'sby_saved_channel_ids' );
+	delete_option( 'sby_legacy_feed_settings' );
+	delete_option( 'sby_plugin_do_activation_redirect' );
+	delete_option( 'sbc_deprecated_backup_youtube' ); // shared Settings page Reset to defaults backup
+	delete_transient( 'sb_youtube_object_cache_clear' );
+	delete_transient( 'youtube_feed_dismiss_lite' );
+	delete_transient( 'feeds_for_youtube_rating_notice_waiting' );
+	foreach ( array( 'sby_api_key_notice', 'sby_at_warning_notice', 'sby_connect_warning_notice', 'sby_ignore_notice', 'sby_ignore_new_user_sale_notice', 'sby_ignore_bfcm_sale_notice', 'sby_ignore_dashboard_license_notice' ) as $sby_meta ) {
+		delete_metadata( 'user', 0, $sby_meta, '', true );
+	}
 	// delete role
 	global $wp_roles;
 	$wp_roles->remove_cap( 'administrator', 'manage_youtube_feed_options' );
@@ -105,6 +144,8 @@ if ( ! $sby_preserve_settings ) {
         FROM $table_name
         WHERE `option_name` LIKE '%~sby%'
         " );
+	// Pro live stream caches (SBY_Live_Streams::cache_name).
+	$wpdb->query( "DELETE FROM $table_name WHERE `option_name` LIKE 'sby\_livestreams\_%'" );
 
 	// Delete sby_onboarding data from usermeta table
 	$usermeta_table_name = $wpdb->prefix . "usermeta";
@@ -120,6 +161,7 @@ if ( ! $sby_preserve_settings ) {
 	$locator_table_name = $wpdb->prefix . 'sby_feed_locator';
 	$feed_caches_table_name = $wpdb->prefix . 'sby_feed_caches';
 	$feeds_table_name = $wpdb->prefix . 'sby_feeds';
+	$sources_table_name = $wpdb->prefix . 'sby_sources';
 
 	$upload                 = wp_upload_dir();
 	$wpdb->query( "DROP TABLE IF EXISTS $posts_table_name" );
@@ -127,6 +169,7 @@ if ( ! $sby_preserve_settings ) {
 	$wpdb->query( "DROP TABLE IF EXISTS $locator_table_name" );
 	$wpdb->query( "DROP TABLE IF EXISTS $feed_caches_table_name" );
 	$wpdb->query( "DROP TABLE IF EXISTS $feeds_table_name" );
+	$wpdb->query( "DROP TABLE IF EXISTS $sources_table_name" );
 
 	$image_files = glob( trailingslashit( $upload['basedir'] ) . trailingslashit( 'sby-local-media' ) . '*' ); // get all file names
 	foreach ( $image_files as $file ) { // iterate files
@@ -136,10 +179,17 @@ if ( ! $sby_preserve_settings ) {
 	}
 
 	global $wp_filesystem;
+	// Not set up outside the admin UI (wp-cli `plugin uninstall`, some delete flows).
+	if ( ! $wp_filesystem ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Filesystem();
+	}
 
-	$wp_filesystem->delete( trailingslashit( $upload['basedir'] ) . trailingslashit( 'sby-local-media' ) , true );
+	$wp_filesystem && $wp_filesystem->delete( trailingslashit( $upload['basedir'] ) . trailingslashit( 'sby-local-media' ) , true );
 
 	$pto = get_post_type_object( 'sby_videos' );
+
+	// Only the plugin's own sby_video(s) caps. Never list a WordPress core cap such as 'read': removing it locks roles out of wp-admin.
 
 	$admin_caps = array(
 		'edit_sby_videos',
@@ -149,7 +199,6 @@ if ( ! $sby_preserve_settings ) {
 		'edit_others_sby_videos',
 		'publish_sby_videos',
 		'read_private_sby_videos',
-		'read',
 		'delete_sby_videos',
 		'delete_private_sby_videos',
 		'delete_published_sby_videos',
@@ -163,7 +212,6 @@ if ( ! $sby_preserve_settings ) {
 		'delete_sby_videos',
 		'edit_sby_videos',
 		'publish_sby_videos',
-		'read',
 		'delete_sby_videos',
 		'delete_published_sby_videos',
 		'edit_published_sby_videos',
@@ -188,7 +236,6 @@ if ( ! $sby_preserve_settings ) {
 		'edit_others_sby_video',
 		'publish_sby_video',
 		'read_private_sby_video',
-		'read',
 		'delete_sby_video',
 		'delete_private_sby_video',
 		'delete_published_sby_video',
@@ -202,7 +249,6 @@ if ( ! $sby_preserve_settings ) {
 		'delete_sby_video',
 		'edit_sby_video',
 		'publish_sby_video',
-		'read',
 		'delete_sby_video',
 		'delete_published_sby_video',
 		'edit_published_sby_video',

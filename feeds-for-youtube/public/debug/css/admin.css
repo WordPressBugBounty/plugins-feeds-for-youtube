@@ -1514,5 +1514,45 @@ body[class*="_page_sby_single_settings"] *:focus-visible,
     }
 }
 /* End Singe Videos Upsell Modal */
+/* All Feeds empty state (sb-customizer builder.css, nested in body, so these rules start at #sbc-builder-app).
+   The first step card is a float whose 27px padding sat outside its max-width: 100%, so it ran past the page
+   below about 880px wide; below 960px the third card's text ran under its picture; on phones the 152-297px
+   left gutters left no room for the cards (SMASH-2974). */
+#sbc-builder-app .sbc-fb-wlcm-inf-1 .sbc-fb-inf-cnt {
+    max-width: calc(100% - 54px);
+}
+@media all and (max-width: 960px) {
+    #sbc-builder-app .sbc-fb-wlcm-inf-3 .sbc-fb-inf-cnt {
+        justify-content: flex-start;
+        padding-left: 160px;
+    }
+}
+@media all and (max-width: 600px) {
+    #sbc-builder-app .sbc-fb-wlcm-inf-1,
+    #sbc-builder-app .sbc-fb-wlcm-inf-2,
+    #sbc-builder-app .sbc-fb-wlcm-inf-3 {
+        padding-left: 0;
+    }
+    #sbc-builder-app .sbc-fb-wlcm-inf-1 .sbc-fb-inf-svg,
+    #sbc-builder-app .sbc-empty-state .sbc-fb-inf-img {
+        display: none;
+    }
+    #sbc-builder-app .sbc-fb-wlcm-inf-1 .sbc-fb-inf-cnt,
+    #sbc-builder-app .sbc-fb-wlcm-inf-2 .sbc-fb-inf-cnt,
+    #sbc-builder-app .sbc-fb-wlcm-inf-3 .sbc-fb-inf-cnt {
+        display: flex;
+        align-items: center;
+        width: auto;
+        height: auto;
+        padding-left: 27px;
+    }
+    #sbc-builder-app .sbc-fb-wlcm-inf-1 .sbc-fb-inf-cnt {
+        float: none;
+    }
+    #sbc-builder-app .sbc-empty-state .sbc-fb-inf-num {
+        flex-shrink: 0;
+    }
+}
+
 
 /*# sourceMappingURL=admin.css.map*/

@@ -43,9 +43,10 @@ class Feed_Saver_Manager
             $feed_id = sanitize_key($_GET['feed_id']);
             $this->saver->set_feed_id($feed_id);
             $settings = $this->saver->get_feed_settings();
-            $settings = $this->process_videos_elements_settings($settings);
             $feed_db_data = $this->saver->get_feed_db_data();
             if ($settings !== \false) {
+                // Only a feed that exists has settings to process; false means All Feeds.
+                $settings = $this->process_videos_elements_settings($settings);
                 $return = array('feed_info' => $feed_db_data, 'headerData' => $feed_db_data, 'settings' => $settings, 'posts' => array());
                 return $this->feed_processor->process($return);
             }

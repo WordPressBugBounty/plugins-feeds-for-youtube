@@ -83,7 +83,6 @@ class SmashUsageTracking {
 		'verify_api_key'                                 => 'api_key_added',
 		'sby_ca_after_remove_clicked'                    => 'source_deleted',
 		'remove_connected_account'                       => 'source_deleted',
-		'sby_update_settings'                            => 'settings_saved',
 		'sby_clear_cache'                                => 'caches_cleared',
 		'sby_feed_saver_manager_clear_single_feed_cache' => 'feed_cache_cleared',
 		'sby_license_activation'                         => 'license_activated',
@@ -510,6 +509,11 @@ class SmashUsageTracking {
 	 * Enqueue the session-duration script on SBY admin pages.
 	 */
 	public function enqueue_session_script() {
+		// A temporary support login can change nothing: sb-common TempLogin answers its writes with a 403.
+		$login = \SmashBalloon\YoutubeFeed\Vendor\Smashballoon\Framework\Packages\Navigation\TempLogin::class;
+		if (class_exists($login) && $login::is_temp(wp_get_current_user())) {
+			return;
+		}
 		if ( ! $this->is_plugin_admin_page() ) {
 			return;
 		}

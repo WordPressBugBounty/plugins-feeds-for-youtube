@@ -170,7 +170,14 @@ SB_Customizer.initPromise.then((customizer) => {
 		ajaxPost : function(data, callback){
 			var self = this;
 			data['nonce'] = this.nonce;
-			return self.$http.post(self.ajaxHandler,data).then(callback);
+			return self.$http.post(self.ajaxHandler,data).then(callback, function (response) {
+				// A refused request (403 for a view-only support login) shows the server's message instead of failing silently.
+				var body = response && response.data, refusal = body && body.data;
+				self.processNotification('unkownError');
+				if (refusal && (typeof refusal === 'string' || refusal.message)) {
+					self.notificationElement.text = typeof refusal === 'string' ? refusal : refusal.message;
+				}
+			});
 		},
 
 		/**

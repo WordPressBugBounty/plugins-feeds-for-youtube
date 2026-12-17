@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
  * Reads and writes plugin-wide settings for the Abilities API, restricted to
  * the SBY_Settings_Schema::global_settings() allowlist.
  *
- * The native save path (SettingsPage::handle_settings_update() /
+ * The former native save path (SettingsPage::handle_settings_update() /
  * SBY_Settings::update_settings()) re-persists the WHOLE defaults-filled
  * `sby_settings` option on every save, because its input is the full
  * Settings-page form. We deliberately do NOT replay that shape here — merging
@@ -113,10 +113,10 @@ class SBY_Global_Settings_Service
 
 		// D2 (SBR-195 QA §4) — conservative safety net, NOT exact parity with the
 		// native save (Rex PR#741 review, follow-up P3: the earlier comment here
-		// overstated it). SettingsPage::save_settings() clears the WP-Cron event
+		// overstated it). The former SettingsPage save cleared the WP-Cron event
 		// on every save, and CronUpdaterService::maybe_run_cron() reschedules it
 		// from `cache_cron_interval` / `cache_cron_time` / `cache_cron_am_pm` —
-		// the keys the native Caching UI (CachingSection.js) actually edits.
+		// the keys the Settings page caching controls edit.
 		// Those keys are not exposed to the Abilities API at all; the keys this
 		// service DOES expose (caching_type, cache_time, cache_time_unit) are
 		// real runtime settings (SBY_Settings.php) with no live UI, so an agent

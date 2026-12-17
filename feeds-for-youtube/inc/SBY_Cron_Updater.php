@@ -187,6 +187,40 @@ class SBY_Cron_Updater
 	}
 
 	/**
+	 * Whether the scheduled sby_feed_update event still matches the saved schedule.
+	 * Another request (often a slow WP-cron run) can write back the cron array it
+	 * loaded before a settings save, which restores the old event. The init check
+	 * reschedules when this returns false (SMASH-2974).
+	 *
+	 * @param int    $next_run   timestamp of the scheduled event
+	 * @param string $recurrence schedule name of the scheduled event
+	 * @param string $interval   saved cache_cron_interval
+	 * @param string $time       saved cache_cron_time (hour, 12 = 0)
+	 * @param string $am_pm      saved cache_cron_am_pm
+	 * @param int    $utc_offset site offset in seconds
+	 *
+	 * @return bool
+	 */
+	public static function schedule_matches( $next_run, $recurrence, $interval, $time, $am_pm, $utc_offset ) {
+		// Runs on every load: a non-scalar stored value falls back to the default
+		// instead of a TypeError that takes the whole site down.
+		$interval = is_scalar( $interval ) ? $interval : '1hour';
+		$time     = is_scalar( $time ) ? $time : '1:00';
+		$am_pm    = is_scalar( $am_pm ) ? $am_pm : 'am';
+		$expected = array( '12hours' => 'twicedaily', '24hours' => 'daily', '30mins' => 'sby30mins' );
+		if ( $recurrence !== ( isset( $expected[ $interval ] ) ? $expected[ $interval ] : 'hourly' ) ) {
+			return false;
+		}
+		if ( $interval !== '12hours' && $interval !== '24hours' ) {
+			return true;
+		}
+		// Same hour start_cron_job() computes; twice daily runs at that hour am and pm.
+		$hour = ( (int) $time % 12 ) + ( $am_pm === 'pm' ? 12 : 0 );
+		$runs = (int) gmdate( 'G', $next_run + $utc_offset );
+		return $interval === '12hours' ? $runs % 12 === $hour % 12 : $runs === $hour;
+	}
+
+	/**
 	 * Start cron jobs based on user's settings for cron cache update frequency.
 	 * This is triggered when settings are saved on the "Configure" tab.
 	 *
@@ -198,20 +232,23 @@ class SBY_Cron_Updater
 	 * @since 1.0
 	 */
 	public static function start_cron_job( $sby_cache_cron_interval, $sby_cache_cron_time, $sby_cache_cron_am_pm ) {
+		// Same fallback as schedule_matches(), so both agree on the hour.
+		$sby_cache_cron_interval = is_scalar( $sby_cache_cron_interval ) ? $sby_cache_cron_interval : '1hour';
+		$sby_cache_cron_time     = is_scalar( $sby_cache_cron_time ) ? $sby_cache_cron_time : '1:00';
+		$sby_cache_cron_am_pm    = is_scalar( $sby_cache_cron_am_pm ) ? $sby_cache_cron_am_pm : 'am';
 		wp_clear_scheduled_hook( 'sby_feed_update' );
 
 		if ( $sby_cache_cron_interval === '12hours' || $sby_cache_cron_interval === '24hours' ) {
 			$relative_time_now = time() + sby_get_utc_offset();
 			$base_day = strtotime( date( 'Y-m-d', $relative_time_now ) );
-			$add_time = $sby_cache_cron_am_pm === 'pm' ? (int)$sby_cache_cron_time + 12 : (int)$sby_cache_cron_time;
+			// 12-hour clock to 24-hour: 12 am is 0, 12 pm is 12.
+			$add_time = ((int)$sby_cache_cron_time % 12) + ($sby_cache_cron_am_pm === 'pm' ? 12 : 0);
 			$utc_start_time = $base_day + (($add_time * 60 * 60) - sby_get_utc_offset());
 
-			if ( $utc_start_time < time() ) {
-				if ( $sby_cache_cron_interval === '12hours' ) {
-					$utc_start_time += 60*60*12;
-				} else {
-					$utc_start_time += 60*60*24;
-				}
+			// Advance until the first run is in the future.
+			$step = $sby_cache_cron_interval === '12hours' ? 60*60*12 : 60*60*24;
+			while ( $utc_start_time < time() ) {
+				$utc_start_time += $step;
 			}
 
 			if ( $sby_cache_cron_interval === '12hours' ) {

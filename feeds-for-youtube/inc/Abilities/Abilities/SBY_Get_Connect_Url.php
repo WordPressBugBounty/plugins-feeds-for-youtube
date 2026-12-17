@@ -11,15 +11,16 @@ if (!defined('ABSPATH')) {
 /**
  * Ability: youtube-feed/get-connect-url
  *
- * The Settings page's own "Add Source" button is a POST form (see
- * SourcesSection.js) submitted straight to the OAuth relay
- * (connect.smashballoon.com/auth/yt/) carrying a session nonce — the same
- * shape Instagram Feed uses (AgDR-0503), not a bare-GET redirect. The agent
- * hands the returned wp-admin link to the human; that page
- * (SBY_Connect_Bootstrap) consumes the single-use state token and
- * auto-submits the SAME POST with a fresh session nonce, so the relay
- * round-trip runs through the plugin's native path. The agent never sees
- * Google credentials.
+ * The Settings page's "Connect" button on the "Connected Google account" row (sb-common Settings page, Sources
+ * section: Packages/Settings/maps/youtube.php `connect_fn`) links to the OAuth
+ * relay (connect.smashballoon.com/auth/yt/) built by
+ * Feed_Builder::oauth_connet_url(), carrying a session nonce. The agent hands
+ * the returned wp-admin link to the human; that page (SBY_Connect_Bootstrap)
+ * consumes the single-use state token and POSTs the same fields, built by
+ * Feed_Builder::oauth_connet_parameters() with a fresh session nonce, so the
+ * relay round-trip runs through the plugin's native path. Keep both in step
+ * if the shared Sources section changes how it connects. The agent never
+ * sees Google credentials.
  *
  * @since SBY_ABILITIES_SINCE
  */

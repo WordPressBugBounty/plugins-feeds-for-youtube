@@ -205,11 +205,13 @@ class LicenseService extends ServiceProvider {
 		// decode the license data
 		$sby_license_data = json_decode( wp_remote_retrieve_body( $response ) );
 
-		// $license_data->license will be either "deactivated" or "failed"
-		if( $sby_license_data->license == 'deactivated' || $sby_license_data->license == 'failed' ) {
-			delete_option( 'sby_license_data' );
-			delete_option( 'sby_license_status' );
+		// $license_data->license will be either "deactivated" or "failed". A failed deactivate keeps the stored license.
+		if ( ! is_object( $sby_license_data ) || ! isset( $sby_license_data->license ) || $sby_license_data->license !== 'deactivated' ) {
+			return false;
 		}
+		delete_option( 'sby_license_data' );
+		// Stored as inactive, not deleted: a missing status let the next check_license write "valid" back.
+		update_option( 'sby_license_status', 'inactive' );
 
 		return true;
 	}

@@ -3,7 +3,7 @@
 Plugin Name: Smash Balloon YouTube Feed
 Plugin URI: https://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 2.12.2
+Version: 2.13.0
 Requires PHP: 7.4
 Author: Smash Balloon YouTube Team
 Author URI: https://smashballoon.com/
@@ -39,6 +39,40 @@ use SmashBalloon\YouTubeFeed\SBY_Posts_Manager;
 use SmashBalloon\YouTubeFeed\Services\ActivationService;
 use SmashBalloon\YouTubeFeed\Services\Admin\AdminServiceContainer;
 
+// Pro wins when both editions are active (SMASH-2970). WordPress loads this folder
+// (feeds-for-youtube) before youtube-feed-pro, so check Pro's basename before Free boots.
+// Pro already loaded (network active, or Free being activated over it) also stops Free:
+// both builds share a Composer autoloader class name, so loading both would fatal.
+$sby_pro_basename = 'youtube-feed-pro/youtube-feed.php';
+$sby_pro_active   = function_exists('sby_init');
+if (
+	! $sby_pro_active
+	&& plugin_basename(__FILE__) !== $sby_pro_basename
+	&& defined('WP_PLUGIN_DIR')
+	&& is_file(WP_PLUGIN_DIR . '/' . $sby_pro_basename)
+) {
+	$sby_network_plugins = is_multisite() ? (array) get_site_option('active_sitewide_plugins', array()) : array();
+	$sby_pro_active      = isset($sby_network_plugins[$sby_pro_basename])
+		|| in_array($sby_pro_basename, (array) get_option('active_plugins', array()), true);
+}
+if ($sby_pro_active) {
+	$sby_pro_active_notice = function () {
+		if (! current_user_can('activate_plugins')) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>';
+		echo esc_html__(
+			'YouTube Feed (free) is not running because Feeds for YouTube Pro is active.',
+			'feeds-for-youtube'
+		);
+		echo ' ' . esc_html__('Pro includes every free feature, so you can deactivate the free version.', 'feeds-for-youtube');
+		echo '</p></div>';
+	};
+	add_action('admin_notices', $sby_pro_active_notice);
+	add_action('network_admin_notices', $sby_pro_active_notice);
+	return;
+}
+
 // Stop loading, instead of a fatal on every request, when a host scanner has
 // quarantined plugin files (SMASH-2242).
 require_once __DIR__ . '/inc/sby-integrity-guard.php';
@@ -62,7 +96,7 @@ if ( ! defined( 'SBY_PLUGIN_EDD_NAME' ) ) {
     define( 'SBY_PLUGIN_EDD_NAME', 'YouTube Feed Pro Personal' );
 }
 if ( ! defined( 'SBYVER' ) ) {
-    define( 'SBYVER', '2.12.2' );
+    define( 'SBYVER', '2.13.0' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
     define( 'SBY_DBVERSION', '2.3' );
@@ -521,9 +555,9 @@ if ( ! function_exists( 'sby_init' ) ) {
      */
     function sby_on_delete_blog( $tables ) {
         $options           = get_option( 'sby_settings' );
-        $preserve_settings = $options['preserve_settings'];
+        $preserve_settings = is_array( $options ) && ! empty( $options['preserve_settings'] ); // a site with no saved settings has nothing to preserve
         if ( $preserve_settings ) {
-            return;
+            return $tables; // a filter must pass the list on, or WordPress drops none of the site's tables
         }
 
         global $wpdb;

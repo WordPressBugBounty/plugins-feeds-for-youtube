@@ -56,7 +56,6 @@ class SetupPage extends BaseSettingPage
 		// Expose the shared Consent flags + onboarding legal links so the React
 		// onboarding wizard (Success step) can render the consent checkbox.
 		// Persistence is handled by the Consent package (window.sbcConsent).
-		// Shared with the Settings page via the base class.
 		$settings = array_merge( $settings, $this->consent_settings( 'onboarding' ) );
 		// Skip the consent box when data sharing is already on (accepted in any Smash Balloon plugin).
 		$settings['consentGiven'] = class_exists( '\SmashBalloon\YoutubeFeed\Vendor\Smashballoon\Framework\Packages\Consent\ConsentManager' )

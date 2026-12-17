@@ -7,13 +7,14 @@ if (!function_exists('sby_on_plugin_activation')) {
             return;
         }
 
-        $plugin_to_deactivate = 'feeds-for-youtube';
-        if (false !== strpos($plugin, $plugin_to_deactivate)) {
-            $plugin_to_deactivate = 'youtube-feed-pro';
+        // Activating Pro deactivates Free. Activating Free leaves Pro running:
+        // Free stands down on boot while Pro is active (SMASH-2970).
+        if (false !== strpos($plugin, 'feeds-for-youtube')) {
+            return;
         }
 
         foreach (sby_get_active_plugins() as $basename) {
-            if ($basename === $plugin_to_deactivate . '/youtube-feed.php') {
+            if ($basename === 'feeds-for-youtube/youtube-feed.php') {
                 deactivate_plugins($basename);
 
                 return;

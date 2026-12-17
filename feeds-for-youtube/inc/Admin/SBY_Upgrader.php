@@ -110,7 +110,7 @@ class SBY_Upgrader {
 			);
 		}
 		// Check license key.
-		$license = ! empty( $_POST['license_key'] ) ? sanitize_key( $_POST['license_key'] ) : '';
+		$license = ! empty( $_POST['license_key'] ) ? sanitize_key( $_POST['license_key'] ) : sanitize_key( (string) get_option( 'sby_license_key', '' ) ); // the shared Settings page's Update Plugin posts no key
 		if ( empty( $license ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'You are not licensed.', 'feeds-for-youtube' ) ) );
 		}
@@ -449,7 +449,7 @@ class SBY_Upgrader {
 		if (!is_wp_error($request)) {
 			$body = wp_remote_retrieve_body($request);
 			$response = json_decode($body, true);
-			$license_data = $response['license_data'];
+			$license_data = isset($response['license_data']) ? $response['license_data'] : []; // a failed or odd answer has none
 
 			if (
 				isset($current_license_data->item_name, $license_data['item_name'])

@@ -1,7 +1,7 @@
 {
   "files": {
     "main.js": "/static/js/main.js",
-    "main.css": "/static/css/main.c0746682.css",
+    "main.css": "/static/css/main.98791d2d.css",
     "static/media/tiktok-icon.svg": "/static/media/tiktok-icon.a2e7de498350ff7ea62743426471b70a.svg",
     "static/images/welcome-setup.jpg": "/static/images/welcome-setup.jpg?f41ee75b05feb49b501d5a60fc6def9f",
     "static/images/team-avatar.png": "/static/images/team-avatar.png?6c9d478f50d90dd0cf91bdec6edccccd",
@@ -16,7 +16,6 @@
     "static/images/support-members.png": "/static/images/support-members.png?22abf0478b27231d0fecb4a9e690d4d8",
     "static/images/plugin-wpforms.png": "/static/images/plugin-wpforms.png?9d8e6c074e7d6430812042d63135a822",
     "static/media/trust.svg": "/static/media/trust.7abe3053759681ceeca0268163a960df.svg",
-    "static/media/live.svg": "/static/media/live.4316cfa5c174e99b16f76908f5babffa.svg",
     "static/media/feed-analytics-icon.svg": "/static/media/feed-analytics-icon.bc3be8bf13953364a8813e493a66f22a.svg",
     "static/media/five-stars.svg": "/static/media/five-stars.538039b06aa80f57c7725b232fde56ed.svg",
     "static/images/plugin-push.png": "/static/images/plugin-push.png?8256cade4631869ad2ac02b68e613d4f",
@@ -28,16 +27,11 @@
     "static/media/rocket.svg": "/static/media/rocket.72c414616a153c15484048dea32ae55f.svg",
     "static/media/insta-icon.svg": "/static/media/insta-icon.515dc3d7e1ac3cbe92880fd4212daf66.svg",
     "static/images/plugin-rp.png": "/static/images/plugin-rp.png?1234c3d78e970e4adf6c88e31006ddfc",
-    "static/media/custom_actions.svg": "/static/media/custom_actions.d24bbd8c6f6edd6a8efa3b9e2c5c3a86.svg",
     "static/media/support.svg": "/static/media/support.883ae17b826244bee2e2925250e23648.svg",
-    "static/media/wpconsent-logo.svg": "/static/media/wpconsent-logo.f4c6c06c8682feb86698c7095dda6b48.svg",
     "static/media/legal.svg": "/static/media/legal.c51f822a1ee018358cd7d1d334595766.svg",
     "static/media/cog.svg": "/static/media/cog.d7efe9b3b7c3a7dcbeb907863b7eebfa.svg",
     "static/media/tiktok-alt-icon.svg": "/static/media/tiktok-alt-icon.c15171a6b70440ad7f713bcf7de24a57.svg",
     "static/media/book-icon.svg": "/static/media/book-icon.86a0a5dd42a65335271ba228b5e736e8.svg",
-    "static/media/convert_videos.svg": "/static/media/convert_videos.2fb4219224e01166fcba32ecd41a79c2.svg",
-    "static/media/feeds.svg": "/static/media/feeds.7768bf0ec9a7fd87a2b762df8550d515.svg",
-    "static/media/tag.svg": "/static/media/tag.6f132ca8518dd5f71e7046861403e5ce.svg",
     "static/media/reviews-icon.svg": "/static/media/reviews-icon.2347248d448a40339981c7faac900857.svg",
     "static/media/twitter-icon.svg": "/static/media/twitter-icon.e1eae46e6b1c16e5e3b03892d2f2477f.svg",
     "static/media/rocket-icon.svg": "/static/media/rocket-icon.6b294040100ecb856ca01734447019ae.svg",
@@ -50,10 +44,8 @@
     "static/media/sale.svg": "/static/media/sale.c67ae64bd35e7bc658a340e42b001ea4.svg",
     "static/media/link.svg": "/static/media/link.532fa3d8a99c1e45001af6e18e9eb9f1.svg",
     "static/media/check-circle.svg": "/static/media/check-circle.c05e58f52e03e272d4137b1c35b1a814.svg",
-    "static/media/circular_arrows.svg": "/static/media/circular_arrows.7441f827664c3d595e7a10813ee3f5f3.svg",
     "static/media/search.svg": "/static/media/search.3668d90824b40fa7cb0b774d97a558e1.svg",
     "static/media/x-circle.svg": "/static/media/x-circle.cf0c1d11c58db50b099559083f04598b.svg",
-    "static/media/youtube_logo.svg": "/static/media/youtube_logo.09a9ebfeb224b130a7912e5927bc920c.svg",
     "static/media/wpchat-icon.svg": "/static/media/wpchat-icon.f5eed307fd03f6397d1345f3b7c148f6.svg",
     "static/media/forum.svg": "/static/media/forum.a249d723308a9d020f3efb14b46c441e.svg",
     "static/media/youtube.svg": "/static/media/youtube.d26e28263fc14b125cdeca02a69051dd.svg",
@@ -72,8 +64,6 @@
     "static/media/close.svg": "/static/media/close.db118fdf2a7bf259f434e7161a565775.svg",
     "static/media/times.svg": "/static/media/times.cead2824a6b011be3165bfcc4362e95d.svg",
     "static/media/success-checkmark.svg": "/static/media/success-checkmark.ed187d266824890db607f9a03f2f64ff.svg",
-    "static/media/delete.svg": "/static/media/delete.e06625ada2622560f1bf2651b2a648d9.svg",
-    "static/media/upload.svg": "/static/media/upload.c93bd4447fd06219d36ce61d622240eb.svg",
     "static/media/checkmark-dark.svg": "/static/media/checkmark-dark.d2dfd0eaa6cd3afae58ab768f263b38e.svg",
     "static/media/add_new.svg": "/static/media/add_new.39b2fe06d58377165107ef987e6ab034.svg",
     "static/media/publish.svg": "/static/media/publish.296921f3f9ce47f71342fbd8f2f60032.svg",
@@ -83,13 +73,11 @@
     "static/media/angle_left.svg": "/static/media/angle_left.000e4e3b6859a63455c703a577e4519d.svg",
     "static/media/angle_right.svg": "/static/media/angle_right.4b54ab6cabca88ad545c60abe4ca15d0.svg",
     "static/media/downAngle.svg": "/static/media/downAngle.b46223d336096f028af18606c26e10fd.svg",
-    "static/media/angleup.svg": "/static/media/angleup.74dceadaed0ef6610e21d2b772001b6f.svg",
     "static/media/rightAngle.svg": "/static/media/rightAngle.bc8331151bb35dff81b255d23a2a04ef.svg",
-    "static/media/successNotification.svg": "/static/media/successNotification.32f9a33a82656f14896dd70d6b6356c9.svg",
-    "static/media/checkmark.svg": "/static/media/checkmark.82b67373bc96ad542aed04168c2913c4.svg"
+    "static/media/successNotification.svg": "/static/media/successNotification.32f9a33a82656f14896dd70d6b6356c9.svg"
   },
   "entrypoints": [
     "static/js/main.js",
-    "static/css/main.c0746682.css"
+    "static/css/main.98791d2d.css"
   ]
 }

@@ -333,7 +333,7 @@ class SBY_Feed_Saver_Manager
 		if (isset($_POST['feedID']) && isset($_POST['previewSettings'])) {
 			$feed_id          = $_POST['feedID'];
 			$preview_settings = SBY_Parse::parse_quoted_string_as_boolean($_POST['previewSettings']);
-			$feed_name        = $_POST['feedName'];
+			$feed_name        = isset($_POST['feedName']) ? $_POST['feedName'] : '';
 
 			$preview_settings = isset($_POST['isFeedTemplatesPopup']) ? SBY_Feed_Templates_Settings::get_feed_settings_by_feed_templates($preview_settings) + $preview_settings : $preview_settings;
 
@@ -353,7 +353,7 @@ class SBY_Feed_Saver_Manager
 			);
 
 			//Fixes Carousel preview issue.
-			$only_preview = self::carousel_column_preview($_POST['previewScreen'],$preview_settings);
+			$only_preview = self::carousel_column_preview(isset($_POST['previewScreen']) ? $_POST['previewScreen'] : '', $preview_settings);
 
 			$shortcode = new ShortcodeService();
 			$feed_output = $shortcode->sby_youtube_feed($atts, $only_preview);

@@ -295,10 +295,28 @@ class SBY_Display_Elements
 		}
 	}
 
+		/**
+	 * A translation string from the settings. Only a missing key falls back to
+	 * its default: a string saved empty stays empty, as released.
+	 *
+	 * @param array  $settings
+	 * @param string $key
+	 *
+	 * @return string
+	 */
+	private static function text( $settings, $key ) {
+		if ( isset( $settings[ $key ] ) ) {
+			return $settings[ $key ];
+		}
+		$defaults = sby_settings_defaults();
+
+		return isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
+	}
+
 	public static function escaped_formatted_count_string( $count, $type, $no_spinner = false ) {
 		global $sby_settings;
 
-		$type_text = isset( $sby_settings[ $type . 'text' ] ) ? ' ' . esc_attr($sby_settings[ $type . 'text' ]) : '';
+		$type_text = isset( $sby_settings[ $type . 'text' ] ) ? ' ' . esc_attr( self::text( $sby_settings, $type . 'text' ) ) : '';
 
 		if ( '' === $count && false === $no_spinner ) { 
 			return SBY_Display_Elements::spinner() . $type_text;
@@ -311,11 +329,11 @@ class SBY_Display_Elements
 		} elseif ( $count < 1000000 ) {
 			$thousands = $count/1000;
 			$num_text = round( $thousands, 1 );
-			$text = esc_html( $num_text . $sby_settings['thousandstext'] );
+			$text = esc_html( $num_text . self::text( $sby_settings, 'thousandstext' ) );
 		} else {
 			$millions = $count/1000000;
 			$num_text = round( $millions, 1 );
-			$text = esc_html( $num_text . $sby_settings['millionstext'] );
+			$text = esc_html( $num_text . self::text( $sby_settings, 'millionstext' ) );
 		}
 
 
@@ -351,28 +369,28 @@ class SBY_Display_Elements
 		     || $actual_start_timestamp !== 0
 		     || $live_broadcast_type === 'live'
 			 || $live_broadcast_type === 'completed' ) {
-			return esc_html( $sby_settings['watchnowtext'] );
+			return esc_html( self::text( $sby_settings, 'watchnowtext' ) );
 		}
 
 		if ( $scheduled_start_timestamp === 0 ) {
-			return esc_html( $sby_settings['beforedatetext'] ) . ' ' . '<span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>';
+			return esc_html( self::text( $sby_settings, 'beforedatetext' ) ) . ' ' . '<span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>';
 		}
 
 		$now = time();
 		$difference = $scheduled_start_timestamp - $now;
 
 		if ( $difference < 0 ) {
-			$text = esc_html( $sby_settings['watchnowtext'] );
+			$text = esc_html( self::text( $sby_settings, 'watchnowtext' ) );
 		} elseif ( $difference < 2 * HOUR_IN_SECONDS ) {
-			$unit_text = $difference < 60 ? $sby_settings['minutetext'] : $sby_settings['minutestext'];
+			$unit_text = $difference < 60 ? self::text( $sby_settings, 'minutetext' ) : self::text( $sby_settings, 'minutestext' );
 			$num_text = round( $difference / 60, 0 );
-			$text = esc_html( $sby_settings['beforestreamtimetext'] ) . ' ' . $num_text . ' ' . esc_html( $unit_text );
+			$text = esc_html( self::text( $sby_settings, 'beforestreamtimetext' ) ) . ' ' . $num_text . ' ' . esc_html( $unit_text );
 		} elseif ( $difference < DAY_IN_SECONDS ) {
-			$unit_text = $sby_settings['hourstext'];
+			$unit_text = self::text( $sby_settings, 'hourstext' );
 			$num_text = round( $difference / HOUR_IN_SECONDS, 0 );
-			$text = esc_html( $sby_settings['beforestreamtimetext'] ) . ' ' . $num_text . ' ' . esc_html( $unit_text );
+			$text = esc_html( self::text( $sby_settings, 'beforestreamtimetext' ) ) . ' ' . $num_text . ' ' . esc_html( $unit_text );
 		} else  {
-			$text = esc_html( $sby_settings['beforedatetext'] ) . ' ' . esc_html( self::format_date( $scheduled_start_timestamp, $sby_settings, true ) );
+			$text = esc_html( self::text( $sby_settings, 'beforedatetext' ) ) . ' ' . esc_html( self::format_date( $scheduled_start_timestamp, $sby_settings, true ) );
 		}
 
 		return $text;
@@ -392,13 +410,13 @@ class SBY_Display_Elements
 		if ( $difference < 0 || $do_not_use_relative ) {
 			return self::full_date( $timestamp, $settings, $include_time );
 		} elseif ( $difference < 2 * HOUR_IN_SECONDS ) {
-			$unit_text = $difference < 60 ? $settings['minutetext'] : $settings['minutestext'];
+			$unit_text = $difference < 60 ? self::text( $settings, 'minutetext' ) : self::text( $settings, 'minutestext' );
 			$num_text = round( $difference / 60, 0 );
-			return $num_text . ' ' . esc_html( $unit_text ) . ' ' . esc_html( $settings['agotext'] );
+			return $num_text . ' ' . esc_html( $unit_text ) . ' ' . esc_html( self::text( $settings, 'agotext' ) );
 		} elseif ( $difference < DAY_IN_SECONDS ) {
-			$unit_text = $settings['hourstext'];
+			$unit_text = self::text( $settings, 'hourstext' );
 			$num_text = round( $difference / HOUR_IN_SECONDS, 0 );
-			return $num_text . ' ' . esc_html( $unit_text ) . ' ' . esc_html( $settings['agotext'] );
+			return $num_text . ' ' . esc_html( $unit_text ) . ' ' . esc_html( self::text( $settings, 'agotext' ) );
 		} else  {
 			return self::full_date( $timestamp, $settings, $include_time );
 		}

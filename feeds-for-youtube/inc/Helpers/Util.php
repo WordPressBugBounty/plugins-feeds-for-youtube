@@ -174,7 +174,7 @@ class Util {
 		$sby_license_data_arr = (array) $sby_license_data;
 		//Store license data in db
 		update_option( 'sby_license_data', $sby_license_data );
-		update_option( 'sby_license_status', $sby_license_data->license );
+		self::store_checked_license_status( $sby_license_data->license );
 		$sby_todays_date = date('Y-m-d');
 		if ( $check_license_status ) {
 			//Check whether it's active
@@ -190,6 +190,18 @@ class Util {
 		return $sby_license_data;
 	}
 
+
+	/**
+	 * Store the status a check_license call returned.
+	 * check_license sends no url, so the store answers for the key, not this site: it must not undo a Deactivate.
+	 *
+	 * @param string $status License status from the store.
+	 */
+	private static function store_checked_license_status( $status ) {
+		if ( 'inactive' !== get_option( 'sby_license_status' ) ) {
+			update_option( 'sby_license_status', $status );
+		}
+	}
 
 	/**
 	 * Update License Data

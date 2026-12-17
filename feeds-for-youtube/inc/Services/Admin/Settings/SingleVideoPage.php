@@ -111,6 +111,9 @@ class SingleVideoPage extends BaseSettingPage {
 
 	public function localize_listing_url($settings) {
 		$settings['single_videos_list'] = admin_url(sprintf('edit.php?post_type=%s', SBY_CPT));
+		$sby_settings = get_option( 'sby_settings', [] );
+		// The importer only needs to know a key exists, not the key itself.
+		$settings['settings'] = [ 'api_key' => ! empty( $sby_settings['api_key'] ) ];
 		return $settings;
 	}
 
@@ -119,11 +122,9 @@ class SingleVideoPage extends BaseSettingPage {
 		$query = sprintf( 'SELECT SUM(%1$s.post_status="publish") AS publish,SUM(%1$s.post_status="draft") AS draft, %2$s.meta_value as title FROM `%2$s` 
 JOIN %1$s ON %2$s.post_id=%1$s.ID 
 WHERE %2$s.meta_key="sby_channel_title" 
-GROUP BY %2$s.meta_value ORDER BY %1$s.ID DESC LIMIT %3$s, %4$s', $this->posts_table, $this->meta_table, ($page * $limit), $limit );
+GROUP BY %2$s.meta_value ORDER BY %1$s.ID DESC LIMIT %%d, %%d', $this->posts_table, $this->meta_table );
 
-
-
-		$query = $wpdb->prepare($query);
+		$query = $wpdb->prepare( $query, $page * $limit, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table names only.
 		return $wpdb->get_results($query);
 	}
 
@@ -134,8 +135,6 @@ GROUP BY %2$s.meta_value ORDER BY %1$s.ID DESC LIMIT %3$s, %4$s', $this->posts_t
 JOIN %1$s ON %2$s.post_id=%1$s.ID 
 WHERE %2$s.meta_key="sby_channel_title" 
 GROUP BY %2$s.meta_value', $this->posts_table, $this->meta_table );
-
-		$total_query = $wpdb->prepare($total_query);
 
 		$wpdb->get_results($total_query);
 

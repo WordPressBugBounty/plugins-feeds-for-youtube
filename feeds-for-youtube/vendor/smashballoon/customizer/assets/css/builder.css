@@ -15,6 +15,7 @@ body{
     --sbc-color-4: #141B38;
     --sbc-color-5: #E6E6EB;
     --sbc-color-6: #F9F9FA;
+}
 
 #sbc-builder-app {
     display: none;
@@ -59,9 +60,7 @@ body{
 #wpbody-content {
     padding-bottom: 0px;
 }
-body.overflow-hidden {
-    overflow-y: hidden;
-}
+/* No body.overflow-hidden scroll lock: the builder JS toggles that class and some paths (template popup Cancel, failed preview) leave it on. */
 #wpcontent, 
 .feeds-for-youtube_page_sbc-feed-builder #wpcontent {
     padding-left: 0px;

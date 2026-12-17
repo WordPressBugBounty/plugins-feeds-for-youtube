@@ -45,7 +45,17 @@ class HelpPage extends BaseSettingPage {
 
 		$settings['system_info'] = $system_info;
 		$settings['system_info_n'] = $system_info;
-		$settings['feeds']  = Container::getInstance()->get(Feed_Builder::class)->get_feed_list();
+		$feeds = Container::getInstance()->get(Feed_Builder::class)->get_feed_list();
+		foreach ( $feeds as $i => $feed ) {
+			// A saved feed carries a copy of the API key. Feeds render with the stored global key,
+			// so the page source and the exported feed file never need it.
+			$feed_settings = isset( $feed['settings'] ) ? json_decode( $feed['settings'], true ) : null;
+			if ( is_array( $feed_settings ) && isset( $feed_settings['api_key'] ) ) {
+				unset( $feed_settings['api_key'] );
+				$feeds[ $i ]['settings'] = wp_json_encode( $feed_settings );
+			}
+		}
+		$settings['feeds']  = $feeds;
 
 		return $settings;
 	}
@@ -79,7 +89,7 @@ class HelpPage extends BaseSettingPage {
 		$settings = sby_get_database_settings();
 		$api_verification_status = get_option('sby_api_key_verification', null);
 		$output  = '## SITE/SERVER INFO: ##<br />';
-		$output .= 'Plugin Version:' . self::get_whitespace( 11 ) . esc_html( SBY_PLUGIN_NAME ) . '<br />';
+		$output .= 'Plugin Version:' . self::get_whitespace( 11 ) . esc_html( SBY_PLUGIN_NAME . ( defined( 'SBY_PRO' ) ? ' Pro' : '' ) . ' ' . SBYVER ) . '<br />';
 		$output .= 'Site URL:' . self::get_whitespace( 17 ) . esc_html( site_url() ) . '<br />';
 		$output .= 'Home URL:' . self::get_whitespace( 17 ) . esc_html( home_url() ) . '<br />';
 		$output .= 'WordPress Version:' . self::get_whitespace( 8 ) . esc_html( get_bloginfo( 'version' ) ) . '<br />';
@@ -89,8 +99,8 @@ class HelpPage extends BaseSettingPage {
 		$output .= 'PHP cURL:' . self::get_whitespace( 17 ) . esc_html( $php_curl ) . '<br />';
 		$output .= 'JSON:' . self::get_whitespace( 21 ) . esc_html( $php_json_decode ) . '<br />';
 		$output .= 'SSL Stream:' . self::get_whitespace( 15 ) . esc_html( $php_ssl ) . '<br />';
-		$output .= 'API Key:' . self::get_whitespace( 18 ) . esc_html( isset($settings['api_key']) ? $settings['api_key'] : 'Empty' ) . '<br />';
-		$output .= 'API Status:' . self::get_whitespace( 15 ) . esc_html( !empty($api_verification_status) ? ($api_verification_status->status == true ? "Successful" : "Failed") : 'Unknown' ) . '<br />';
+		$output .= 'API Key:' . self::get_whitespace( 18 ) . esc_html( ! empty( $settings['api_key'] ) ? str_repeat( '*', max( 0, strlen( $settings['api_key'] ) - 4 ) ) . substr( $settings['api_key'], -4 ) : 'Empty' ) . '<br />';
+		$output .= 'API Status:' . self::get_whitespace( 15 ) . esc_html( !empty($api_verification_status) ? (! empty( ( (array) $api_verification_status )['status'] ) ? "Successful" : "Failed") : 'Unknown' ) . '<br />';
 		$output .= '<br />';
 
 		return $output;
@@ -131,11 +141,14 @@ class HelpPage extends BaseSettingPage {
 		$sby_license_key    = get_option( 'sby_license_key' );
 		$sby_license_data   = get_option( 'sby_license_data' );
 		$sby_license_status = get_option( 'sby_license_status' );
-		$sby_settings       = get_option( 'settings', array() );
+		// Where the plugin really stores its settings. Every flag below defaults to false when unsaved (sby_settings_defaults()).
+		$sby_db             = get_option( 'sby_settings', array() );
 
 		$output .= 'License key: ';
-		if ( $sby_license_key ) {
-			$output .= esc_html( $sby_license_key );
+		$sby_license_key = is_string( $sby_license_key ) ? trim( $sby_license_key ) : '';
+		if ( $sby_license_key !== '' ) {
+			// Same mask as IG/FB System Info: 8 asterisks plus the last 4 characters of a 16+ character key.
+			$output .= str_repeat( '*', 8 ) . ( strlen( $sby_license_key ) >= 16 ? esc_html( substr( $sby_license_key, -4 ) ) : '' );
 		} else {
 			$output .= ' Not added';
 
@@ -149,10 +162,19 @@ class HelpPage extends BaseSettingPage {
 		}
 		$output .= '<br />';
 		$output .= 'Preserve settings if plugin is removed: ';
-		$output .= isset( $sby_settings['preserve_settings'] ) && ( $sby_settings['preserve_settings'] ) ? 'Yes' : 'No';
+		$output .= ! empty( $sby_db['preserve_settings'] ) ? 'Yes' : 'No';
 		$output .= '<br />';
 		$output .= 'Connected Accounts: ';
-		$output .= 'Placeholder!';
+		// Channel names and ids only, never tokens or keys.
+		$sby_accounts = ! empty( $sby_db['connected_accounts'] ) && is_array( $sby_db['connected_accounts'] ) ? $sby_db['connected_accounts'] : array();
+		$sby_names    = array();
+		foreach ( $sby_accounts as $sby_account_id => $sby_account ) {
+			$sby_account = (array) $sby_account;
+			$sby_name    = ! empty( $sby_account['username'] ) ? $sby_account['username'] : '';
+			$sby_id      = ! empty( $sby_account['channel_id'] ) ? $sby_account['channel_id'] : $sby_account_id;
+			$sby_names[] = esc_html( trim( $sby_name . ' (' . $sby_id . ')' ) );
+		}
+		$output .= count( $sby_accounts ) . ( $sby_names ? ': ' . implode( ', ', $sby_names ) : '' );
 
 		$output .= '<br />';
 		$output .= 'Caching: ';
@@ -170,44 +192,45 @@ class HelpPage extends BaseSettingPage {
 				$schedule = __( 'every 12 hours', 'feeds-for-youtube' );
 			}
 			$sby_next_cron_event = wp_next_scheduled( 'sby_feed_update' );
-			$output              = __( 'Next check', 'feeds-for-youtube' ) . ': ' . gmdate( $time_format, $sby_next_cron_event + sby_get_utc_offset() ) . ' (' . $schedule . ')';
+			$output             .= __( 'Next check', 'feeds-for-youtube' ) . ': ' . gmdate( $time_format, $sby_next_cron_event + sby_get_utc_offset() ) . ' (' . $schedule . ')';
 
 		} else {
 			$output .= 'Nothing currently scheduled';
 		}
 		$output .= '<br />';
 		$output .= 'GDPR: ';
-		$output .= isset( $sby_settings['gdpr'] ) ? $sby_settings['gdpr'] : ' Not setup';
+		// The 'auto' default the frontend uses when unsaved (SBY_GDPR_Integrations::doing_gdpr()).
+		$output .= esc_html( isset( $sby_db['gdpr'] ) ? $sby_db['gdpr'] : 'auto' );
 		$output .= '<br />';
 		$output .= 'Custom CSS: ';
-		$output .= isset( $sby_settings['custom_css'] ) && ! empty( $sby_settings['custom_css'] ) ? $sby_settings['custom_css'] : 'Empty';
+		$output .= ! empty( $sby_db['custom_css'] ) ? esc_textarea( wp_unslash( $sby_db['custom_css'] ) ) : 'Empty';
 		$output .= '<br />';
 		$output .= 'Custom JS: ';
-		$output .= isset( $sby_settings['custom_js'] ) && ! empty( $sby_settings['custom_js'] ) ? $sby_settings['custom_js'] : 'Empty';
+		$output .= ! empty( $sby_db['custom_js'] ) ? esc_textarea( wp_unslash( $sby_db['custom_js'] ) ) : 'Empty';
 		$output .= '<br />';
 		$output .= 'Usage Tracking: ';
 		$output .= \SmashBalloon\YouTubeFeed\UsageTracking\Config::is_enabled() ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'AJAX theme loading fix: ';
-		$output .= isset( $sby_settings['ajax_theme'] ) && $sby_settings['ajax_theme'] ? 'Enabled' : 'Disabled';
+		$output .= ! empty( $sby_db['ajaxtheme'] ) ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'AJAX Initial: ';
-		$output .= isset( $sby_settings['sb_ajax_initial'] ) && $sby_settings['sb_ajax_initial'] === true ? 'Enabled' : 'Disabled';
+		$output .= ! empty( $sby_db['ajax_post_load'] ) ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'Enqueue in Head: ';
-		$output .= isset( $sby_settings['enqueue_js_in_head'] ) && $sby_settings['enqueue_js_in_head'] === true ? 'Enabled' : 'Disabled';
+		$output .= ! empty( $sby_db['enqueue_js_in_head'] ) ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'Disable WP Posts: ';
-		$output .= !empty($sby_settings['disable_wp_posts']) ? 'True' : 'False';;
+		$output .= ! empty( $sby_db['disable_wp_posts'] ) ? 'True' : 'False';
 		$output .= '<br />';
 		$output .= 'Enqueue in Shortcode: ';
-		$output .= isset( $sby_settings['enqueue_css_in_shortcode'] ) && $sby_settings['enqueue_css_in_shortcode'] === true ? 'Enabled' : 'Disabled';
+		$output .= ! empty( $sby_db['enqueue_css_in_shortcode'] ) ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'Enable JS Image: ';
-		$output .= isset( $sby_settings['disable_js_image_loading'] ) && $sby_settings['disable_js_image_loading'] === false ? 'Enabled' : 'Disabled';
+		$output .= empty( $sby_db['disable_js_image_loading'] ) ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
 		$output .= 'Admin Error Notice: ';
-		$output .= isset( $sby_settings['disable_admin_notice'] ) && $sby_settings['disable_admin_notice'] === false ? 'Enabled' : 'Disabled';
+		$output .= 'Enabled'; // YouTube has no setting to turn admin error notices off.
 		$output .= '<br />';
 		return $output;
 	}

@@ -55,8 +55,17 @@ class SourcesService extends ServiceProvider {
 			$settings['connected_accounts'] = $connected_accounts;
 			$this->settings->update_settings( $settings );
 		}
+		// Answer JSON: a bare 0 reads as a lost session to the shared Settings page, which then says so after a good removal.
+		wp_send_json_success();
 	}
 
+	/**
+	 * Verify and save the YouTube API key.
+	 * Always replies with wp_send_json_success, so callers must read data.status.
+	 * A key Google rejects keeps the old key and returns status false. A key that could not be
+	 * verified (quota, 429, 5xx, network) is saved and also returns status false, with response.code showing why,
+	 * plus saved true and a message saying the key was saved but not verified.
+	 */
 	public function ajax_verify_api_key() {
 		Util::ajaxPreflightChecks();
 
@@ -70,21 +79,62 @@ class SourcesService extends ServiceProvider {
 		$this->connect->set_url(null, null, ['username' => 'smashballoon'], $api_key);
 		$response = wp_remote_get($this->connect->get_url(), $this->connect->get_args());
 
-		$this->api_verification_data->response = $response['response'];
-		$this->api_verification_data->data = json_decode($response['body']);
-		$this->api_verification_data->status = $response['response']['code'] === 200;
+		if ( is_wp_error( $response ) ) {
+			// Network failure: Google never judged the key, so it is saved, flagged unverified.
+			$this->api_verification_data->response = array( 'code' => 0, 'message' => $response->get_error_message() );
+			$this->api_verification_data->data     = null;
+			$this->api_verification_data->status   = false;
+		} else {
+			$this->api_verification_data->response = $response['response'];
+			$this->api_verification_data->data     = json_decode( $response['body'] );
+			$this->api_verification_data->status   = $response['response']['code'] === 200;
+		}
 
-		$this->respond_to_api_update($settings, $api_key);
+		$this->respond_to_api_update($settings, $api_key, self::key_rejected( $response ));
 
 		wp_send_json_error();
 	}
 
-	private function respond_to_api_update($settings, $api_key) {
-		update_option( 'sby_api_key_verification', $this->api_verification_data );
+	/**
+	 * Whether Google definitely rejected the key itself (400/403 keyInvalid or "API key not valid").
+	 * Quota (429, 403 quotaExceeded), 5xx and network errors say nothing about the key.
+	 *
+	 * @param array|\WP_Error $response wp_remote_get() result.
+	 * @return bool
+	 */
+	public static function key_rejected( $response ) {
+		if ( is_wp_error( $response ) || ! in_array( (int) $response['response']['code'], array( 400, 403 ), true ) ) {
+			return false;
+		}
+		$body   = json_decode( $response['body'], true );
+		$error  = isset( $body['error'] ) && is_array( $body['error'] ) ? $body['error'] : array();
+		$reason = isset( $error['errors'][0]['reason'] ) ? $error['errors'][0]['reason'] : '';
+		if ( isset( $error['details'] ) && is_array( $error['details'] ) ) {
+			foreach ( $error['details'] as $detail ) {
+				if ( isset( $detail['reason'] ) && 'API_KEY_INVALID' === $detail['reason'] ) {
+					return true;
+				}
+			}
+		}
+		$message = isset( $error['message'] ) ? (string) $error['message'] : '';
+		return 'keyInvalid' === $reason || false !== stripos( $message, 'API key not valid' );
+	}
 
-		$settings['api_key'] = $api_key;
-		$this->settings->update_settings( $settings );
+	private function respond_to_api_update($settings, $api_key, $rejected = false) {
+		// A key Google rejects does not overwrite the stored key or its verification record; an empty key always clears them.
+		if ( empty( $api_key ) || ! $rejected ) {
+			update_option( 'sby_api_key_verification', $this->api_verification_data );
+			$settings['api_key'] = $api_key;
+			$this->settings->update_settings( $settings );
+		}
 
-		wp_send_json_success( $this->api_verification_data );
+		$reply = (object) get_object_vars( $this->api_verification_data ); // stdClass: the struct has no saved/message properties
+		if ( ! empty( $api_key ) && ! $rejected && ! $reply->status ) {
+			// Saved but Google could not judge it (quota, 5xx, network): say so, not a generic failure.
+			$reply->saved   = true;
+			$reply->message = __( 'API key saved, but it could not be verified right now. Reload the page to see it, and check it again later.', 'feeds-for-youtube' );
+		}
+
+		wp_send_json_success( $reply );
 	}
 }

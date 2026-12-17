@@ -260,8 +260,8 @@ class SBY_Source_Service
 	 * Build the account-connect URL for the human to open.
 	 *
 	 * Points at OUR wp-admin bootstrap page (SBY_Connect_Bootstrap), which —
-	 * in the admin's browser session — reproduces the exact POST the
-	 * Settings page's "Add Source" form submits to the OAuth relay
+	 * in the admin's browser session, sends the OAuth relay the same fields the
+	 * Settings page's "Connect" link (Connected Google account row) sends
 	 * (connect.smashballoon.com/auth/yt/), reusing the plugin's own
 	 * Feed_Builder::oauth_connet_parameters() so the fields never drift from
 	 * the native flow, with a fresh session nonce and a return_uri pointed at
