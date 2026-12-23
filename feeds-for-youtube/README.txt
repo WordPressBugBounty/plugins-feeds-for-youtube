@@ -6,7 +6,7 @@ Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.13.0
+Stable tag: 2.14.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,9 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your YouTube feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+
+= 2.14.0 =
+* Fix: Plugin security hardening.
 
 = 2.13.0 =
 * New: All your Smash Balloon plugins now share one admin menu, so you can move between them, reach a single Support page and add another platform from one place. The new More Platforms window lets you install or activate other Smash Balloon plugins in one click. [See every platform in the All Access Bundle](https://smashballoon.com/pricing/all-access/?utm_source=changelog&utm_medium=sharedmenu&utm_campaign=youtube-free-readme)

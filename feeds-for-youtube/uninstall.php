@@ -39,6 +39,9 @@ if ( ! $sby_preserve_settings ) {
 	delete_option( 'sby_license_key' );
 	delete_option( 'sby_license_data' );
 	delete_option( 'sby_license_status' );
+	// One-time licence token state and its lock (SMASH-2574).
+	delete_option( 'sby_license_otp' );
+	delete_option( 'sby_license_otp_lock' );
 	delete_option( 'sby_settings' );
 	// After the settings delete: with the plugin's gate hooks live, deleting sby_settings records an epoch.
 	delete_option( 'sb_abilities_sby_gate_epoch' );
